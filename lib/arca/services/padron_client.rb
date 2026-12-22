@@ -100,7 +100,7 @@ module Arca
 
       taxes = collection(response.dig(:datos_regimen_general, :impuesto))
       return :responsible_registered if taxes.any? { |tax| tax[:id_impuesto].to_s == "30" }
-      return :vat_exempt if taxes.any? { |tax| tax[:id_impuesto].to_s == "32" && tax[:estado_impuesto].to_s == "AC" }
+      :vat_exempt if taxes.any? { |tax| tax[:id_impuesto].to_s == "32" && tax[:estado_impuesto].to_s == "AC" }
     end
 
     def activity_started_on(response)
