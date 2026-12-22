@@ -106,7 +106,8 @@ File.binwrite("factura.pdf", receipt.pdf(copies: %i[original duplicate]))
 - padrón A5 (constancia de inscripción).
 
 **Todavía no incluye:**
-- importes exentos, no gravados u otros tributos;
+- importes exentos desde el `Invoicer` (sí con `Client` y `Request`, ver
+  [Bajo nivel](docs/bajo-nivel.md)), no gravados u otros tributos;
 - varias alícuotas en un mismo comprobante;
 - Factura de Crédito Electrónica MiPyME;
 - moneda extranjera;

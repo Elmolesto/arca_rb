@@ -157,7 +157,7 @@ module Arca
         "ImpTotal" => request.total_amount,
         "ImpTotConc" => 0,
         "ImpNeto" => request.net_amount,
-        "ImpOpEx" => 0,
+        "ImpOpEx" => request.exempt_amount,
         "ImpTrib" => 0,
         "ImpIVA" => request.vat_amount
       }
@@ -176,7 +176,9 @@ module Arca
           end
         }
       end
-      if request.receipt_type.vat_charged
+      # Without a taxed net there is no VAT to break down: WSFE refuses an
+      # AlicIva with a zero base (10020).
+      if request.receipt_type.vat_charged && request.net_amount.positive?
         detail["Iva"] = { "AlicIva" => [ { "Id" => VatRate.id_for(request.vat_rate), "BaseImp" => request.net_amount, "Importe" => request.vat_amount } ] }
       end
       detail

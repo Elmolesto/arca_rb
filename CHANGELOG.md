@@ -1,5 +1,12 @@
 # Changelog
 
+## Sin publicar
+
+- `Arca::Request` acepta `exempt_amount:`: se informa en `ImpOpEx` y suma al
+  total. Un comprobante A o B totalmente exento va sin `AlicIva`, y el PDF de la
+  A dice «Exento» en la columna de la alícuota. `Invoicer` todavía no arma
+  comprobantes exentos.
+
 ## 0.5.2
 
 - `PadronClient` ya no rechaza la consulta por datos que el padrón no publica:
