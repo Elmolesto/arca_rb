@@ -232,7 +232,7 @@ module Arca
         case document.letter
         when "A"
           [ Format.number(item.quantity), item.description, item.unit, money.(item.unit_price), Format.percentage(item.discount_percent),
-            money.(item.discount_amount), Format.percentage(item.vat_rate || document.vat_lines.first&.rate || VatRate::DEFAULT), money.(item.subtotal) ]
+            money.(item.discount_amount), vat_label(item), money.(item.subtotal) ]
         when "B"
           [ Format.number(item.quantity), item.description, item.unit, money.(item.unit_price), Format.percentage(item.discount_percent),
             money.(item.discount_amount), money.(item.subtotal) ]
@@ -240,6 +240,13 @@ module Arca
           [ item.code.to_s, item.description, Format.number(item.quantity), item.unit, money.(item.unit_price), Format.percentage(item.discount_percent),
             money.(item.discount_amount), money.(item.subtotal) ]
         end
+      end
+
+      # A receipt billed entirely as exempt has no rate to show.
+      def vat_label(item)
+        return "Exento" if item.vat_rate.nil? && document.net_amount.zero? && document.exempt_amount.positive?
+
+        Format.percentage(item.vat_rate || document.vat_lines.first&.rate || VatRate::DEFAULT)
       end
 
       def draw_observations(pdf)

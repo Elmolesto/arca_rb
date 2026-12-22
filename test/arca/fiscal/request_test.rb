@@ -13,6 +13,17 @@ class Arca::RequestTest < Minitest::Test
     assert_equal "Los comprobantes C no discriminan IVA", error.message
   end
 
+  def test_adds_the_exempt_amount_to_the_total
+    request = build(receipt_type: :invoice_a, net_amount: 100, vat_amount: 21, exempt_amount: 50)
+
+    assert_equal BigDecimal("171"), request.total_amount
+  end
+
+  def test_rejects_an_exempt_amount_on_a_c_receipt
+    error = assert_raises(Arca::InvalidRequest) { build(receipt_type: 11, vat_amount: 0, exempt_amount: 50) }
+    assert_equal "Los comprobantes C no informan importe exento", error.message
+  end
+
   def test_rejects_an_invalid_receiver_document
     receiver = { document_type: :cuil, document_number: "20123456789", vat_condition: :vat_exempt }
 

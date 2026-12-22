@@ -55,6 +55,11 @@ request = Arca::Request.new(
 )
 ```
 
+Una operación exenta (por ejemplo, una prestación de salud a una obra social) va
+en `exempt_amount:`. Si todo el comprobante es exento, `net_amount` y
+`vat_amount` van en cero y no se informa `AlicIva`. Los comprobantes C no llevan
+importe exento.
+
 `Arca::Client#authorize` arma el detalle en el orden del WSDL vigente, con
 `CondicionIVAReceptorId` y el desglose de IVA (`AlicIva`).
 
