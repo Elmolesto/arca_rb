@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0.1
+
+- `Arca::Request` acepta `exempt_amount:`: se informa en `ImpOpEx` y suma al
+  total. Un comprobante A o B totalmente exento va sin `AlicIva`, y el PDF de la
+  A dice «Exento» en la columna de la alícuota. `Invoicer` todavía no arma
+  comprobantes exentos.
+
 ## 0.5.0
 
 - `Arca::Credentials` lee el CUIT del dueño del certificado del propio

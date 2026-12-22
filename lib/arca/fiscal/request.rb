@@ -36,16 +36,19 @@ module Arca
     # WSFE Concepto. Services (2 and 3) must report the billed period.
     CONCEPTS = { products: 1, services: 2, products_and_services: 3 }.freeze
 
-    attr_reader :receipt_type, :receipt_number, :receiver, :net_amount, :vat_amount, :vat_rate, :issue_date, :associated_receipts, :concept, :service_period
+    attr_reader :receipt_type, :receipt_number, :receiver, :net_amount, :vat_amount, :exempt_amount, :vat_rate, :issue_date, :associated_receipts, :concept, :service_period
 
     # A `service_period` on a products receipt is only printed, never sent.
-    def initialize(receipt_type:, receipt_number:, receiver:, net_amount:, vat_amount:, issue_date:, vat_rate: VatRate::DEFAULT, associated_receipts: [],
-      concept: :products, service_period: nil)
+    # `exempt_amount` is what the receipt bills without VAT by law; it adds to
+    # the total next to the taxed net, and a C receipt has none.
+    def initialize(receipt_type:, receipt_number:, receiver:, net_amount:, vat_amount:, issue_date:, exempt_amount: 0, vat_rate: VatRate::DEFAULT,
+      associated_receipts: [], concept: :products, service_period: nil)
       @receipt_type = ReceiptType.fetch(receipt_type)
       @receipt_number = integer!(receipt_number, "El número de comprobante no es válido")
       @receiver = receiver.is_a?(Receiver) ? receiver : Receiver.new(**receiver)
       @net_amount = decimal!(net_amount)
       @vat_amount = decimal!(vat_amount)
+      @exempt_amount = decimal!(exempt_amount)
       @vat_rate = VatRate.fetch(vat_rate)
       @issue_date = date!(issue_date)
       @associated_receipts = Array(associated_receipts).map { |receipt| receipt.is_a?(AssociatedReceipt) ? receipt : AssociatedReceipt.new(**receipt) }.freeze
@@ -55,7 +58,7 @@ module Arca
       validate!
     end
 
-    def total_amount = net_amount + vat_amount
+    def total_amount = net_amount + vat_amount + exempt_amount
 
     def invoice? = receipt_type.invoice?
     def credit_note? = receipt_type.credit_note?
@@ -75,6 +78,9 @@ module Arca
       raise InvalidRequest, "El importe neto no puede ser negativo" if net_amount.negative?
       raise InvalidRequest, "El IVA no puede ser negativo" if vat_amount.negative?
       raise InvalidRequest, "Los comprobantes #{receipt_type.letter} no discriminan IVA" if !receipt_type.vat_charged && !vat_amount.zero?
+      raise InvalidRequest, "El importe exento no puede ser negativo" if exempt_amount.negative?
+      raise InvalidRequest, "Los comprobantes #{receipt_type.letter} no informan importe exento" if !receipt_type.vat_charged && !exempt_amount.zero?
+      raise InvalidRequest, "Un comprobante con IVA necesita un importe neto" if net_amount.zero? && !vat_amount.zero?
 
       validate_concept!
       validate_associated_receipts!

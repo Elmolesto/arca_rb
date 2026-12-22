@@ -87,6 +87,17 @@ class Arca::ClientTest < Minitest::Test
     assert_equal [ { "Id" => 4, "BaseImp" => BigDecimal("100"), "Importe" => BigDecimal("10.5") } ], wsfe.detail.dig("Iva", "AlicIva")
   end
 
+  def test_sends_a_fully_exempt_receipt_without_the_vat_breakdown
+    wsfe = FakeWsfe.new
+    request = Arca::Request.new(receipt_type: :invoice_a, receipt_number: 43, receiver: { document_type: 80, document_number: "30123456781", vat_condition: :responsible_registered },
+      net_amount: 0, vat_amount: 0, exempt_amount: "8000.00", issue_date: Date.new(2026, 9, 1))
+
+    client(wsfe:).authorize(request:)
+
+    assert_equal [ BigDecimal("8000.00"), 0, BigDecimal("8000.00"), 0 ], wsfe.detail.values_at("ImpTotal", "ImpNeto", "ImpOpEx", "ImpIVA")
+    refute wsfe.detail.key?("Iva")
+  end
+
   def test_sends_the_billed_period_on_services_receipts_before_the_currency
     wsfe = FakeWsfe.new
     request = Arca::Request.new(receipt_type: 11, receipt_number: 43, receiver: Arca::Request::Receiver.unidentified_final_consumer, net_amount: 100, vat_amount: 0,

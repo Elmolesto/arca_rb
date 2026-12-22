@@ -37,7 +37,7 @@ Requiere Ruby 3.3 o superior.
 
 ```ruby
 # Gemfile
-gem "arca_rb", github: "Elmolesto/arca_rb", tag: "v0.5.0"
+gem "arca_rb", github: "Elmolesto/arca_rb", tag: "v0.5.0.1"
 ```
 
 ```ruby
@@ -106,7 +106,8 @@ File.binwrite("factura.pdf", receipt.pdf(copies: %i[original duplicate]))
 - padrón A5 (constancia de inscripción).
 
 **Todavía no incluye:**
-- importes exentos, no gravados u otros tributos;
+- importes exentos desde el `Invoicer` (sí con `Client` y `Request`, ver
+  [Bajo nivel](docs/bajo-nivel.md)), no gravados u otros tributos;
 - varias alícuotas en un mismo comprobante;
 - Factura de Crédito Electrónica MiPyME;
 - moneda extranjera;

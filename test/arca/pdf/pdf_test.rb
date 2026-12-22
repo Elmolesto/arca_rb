@@ -61,6 +61,18 @@ class Arca::PdfTest < Minitest::Test
     assert_includes reader.pages.last.text, "Pág. #{reader.page_count}/#{reader.page_count}"
   end
 
+  def test_prints_a_fully_exempt_a_receipt
+    receiver = { legal_name: "Obra Social", document_type: :cuit, document_number: "30123456781", vat_condition: :responsible_registered }
+    text, = read(Arca::Pdf.render(Arca::Pdf::Document.new(receipt_type: :invoice_a, issued_on: "2026-09-01", issuer: ISSUER.merge(vat_condition: :responsible_registered), receiver:,
+      items: [ { description: "Prestación", quantity: 8, unit_price: "1000.00" } ], net_amount: 0, exempt_amount: "8000.00",
+      point_of_sale: 3, receipt_number: 7, cae: "1", cae_expires_on: Date.new(2026, 9, 11))))
+
+    assert_includes text, "Importe Exento:"
+    assert_includes text, "Exento"
+    assert_match(/unidades.*Exento/, text)
+    assert_includes text, "$ 8.000,00"
+  end
+
   def test_discloses_contained_vat_on_b_receipts
     document = Arca::Pdf::Document.new(receipt_type: :invoice_b, issued_on: "2026-09-25", issuer: ISSUER.merge(vat_condition: :responsible_registered), receiver: CONSUMER,
       items: [ { description: "Aviso", unit_price: 12_100 } ], **Arca::VatRate.split(total: 12_100), point_of_sale: 3, receipt_number: 7, cae: "1", cae_expires_on: Date.new(2026, 10, 5))
